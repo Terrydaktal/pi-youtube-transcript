@@ -1,0 +1,19 @@
+{
+  "name": "pi-youtube-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "YouTube captions and transcripts for Pi",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "pi": {
+    "extensions": ["./index.mjs"]
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
