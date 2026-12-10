@@ -4,10 +4,14 @@
 the transcript feature from `chatbot` and uses yt-dlp to find and download the
 caption track. It supports uploader-provided and automatic captions.
 
+`youtube_video_info` gives Pi a video's title, uploader, and channel link through
+YouTube oEmbed.
+
 ## Install
 
-Use Node.js 22 or newer and a current yt-dlp with its YouTube JavaScript support.
-The extension uses the Node.js runtime already used by Pi.
+The extension uses the Node.js runtime already used by Pi and requires Node.js 22
+or newer. For transcripts, install a current yt-dlp with its YouTube JavaScript
+support.
 
 ```sh
 UV_CACHE_DIR=/data/.cache/uv uv tool install 'yt-dlp[default]'
@@ -35,6 +39,14 @@ path of that executable before starting Pi.
 
 ## Use
 
+### Video information
+
+Ask Pi “Who uploaded `https://youtu.be/iG9CE55wbtY`?” The `youtube_video_info`
+tool accepts a YouTube video URL or an 11-character video ID. It makes one oEmbed
+request for supported public videos and needs neither an API key nor yt-dlp.
+
+### Captions
+
 Ask Pi to summarize a link, quote a passage from its captions, or fetch a subtitle
 track in a particular language. For example, “Fetch Spanish subtitles for
 `https://youtu.be/iG9CE55wbtY` as WebVTT and include the title.”
@@ -57,7 +69,9 @@ importing browser cookies. A video without available captions returns an error.
 index.mjs                 Pi tool registration and result formatting
 lib/youtube.mjs           Video input validation, caption selection, and yt-dlp execution
 lib/captions.mjs          WebVTT parsing and readable transcript conversion
-test/transcript.test.mjs  Offline tool and provider regression tests
+lib/video-info.mjs        YouTube oEmbed metadata lookup
+test/transcript.test.mjs  Offline transcript tests
+test/video-info.test.mjs  Offline video information tests
 ```
 
-Run `npm test` to exercise the tool with local caption fixtures.
+Run `npm test` to exercise both tools with offline fixtures.

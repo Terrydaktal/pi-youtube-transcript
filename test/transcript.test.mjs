@@ -78,7 +78,7 @@ async function fixture(t, tracks = {}) {
   return { directory, executable, calls };
 }
 
-test('registers one Pi tool and returns the transcript without duplicating it in details', async t => {
+test('registers both Pi tools and returns the transcript without duplicating it in details', async t => {
   const { executable } = await fixture(t, { subtitles: { en: vttTrack } });
   const previousExecutable = process.env.PI_YOUTUBE_TRANSCRIPT_YTDLP;
   process.env.PI_YOUTUBE_TRANSCRIPT_YTDLP = executable;
@@ -90,9 +90,8 @@ test('registers one Pi tool and returns the transcript without duplicating it in
   const tools = [];
   registerExtension({ registerTool: tool => tools.push(tool) });
 
-  assert.equal(tools.length, 1);
-  const [tool] = tools;
-  assert.equal(tool.name, 'youtube_transcript');
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['youtube_transcript', 'youtube_video_info']);
+  const tool = tools.find(tool => tool.name === 'youtube_transcript');
   assert.equal(typeof tool.execute, 'function');
   assert.deepEqual(tool.parameters.required, ['url']);
   assert.deepEqual(Object.keys(tool.parameters.properties).sort(), ['format', 'include_metadata', 'language', 'url']);

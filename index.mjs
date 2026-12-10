@@ -1,4 +1,5 @@
 import { fetchYoutubeTranscript } from "./lib/youtube.mjs";
+import { fetchYoutubeVideoInfo } from "./lib/video-info.mjs";
 
 export default function youtubeTranscriptExtension(pi) {
   pi.registerTool({
@@ -28,6 +29,28 @@ export default function youtubeTranscriptExtension(pi) {
         content: [{ type: "text", text: metadata ? `${label}\n\n${metadata}` : label }, { type: "text", text: transcript }],
         details,
       };
+    },
+  });
+
+  pi.registerTool({
+    name: "youtube_video_info",
+    label: "YouTube Video Info",
+    description: "Look up the title, uploader, and channel link for one YouTube video.",
+    promptSnippet: "Look up a YouTube video's title, uploader, and channel link",
+    parameters: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        url: { type: "string", description: "YouTube video URL or 11-character video ID." },
+      },
+      required: ["url"],
+    },
+    async execute(_toolCallId, params, signal) {
+      const details = await fetchYoutubeVideoInfo(params, { signal });
+      const { title, uploader, channelUrl } = details;
+      const text = [title, uploader && `Uploader · ${uploader}`, channelUrl && `Channel · ${channelUrl}`]
+        .filter(Boolean).join("\n");
+      return { content: [{ type: "text", text }], details };
     },
   });
 }
