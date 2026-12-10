@@ -35,22 +35,31 @@ export default function youtubeTranscriptExtension(pi) {
   pi.registerTool({
     name: "youtube_video_info",
     label: "YouTube Video Info",
-    description: "Look up the title, uploader, and channel link for one YouTube video.",
-    promptSnippet: "Look up a YouTube video's title, uploader, and channel link",
+    description: "Look up the title, channel, and thumbnail for one YouTube video. Request oEmbed JSON for the iframe, dimensions, and other embed metadata.",
+    promptSnippet: "Look up a YouTube video's title, channel, thumbnail, or embed data",
     parameters: {
       type: "object",
       additionalProperties: false,
       properties: {
         url: { type: "string", description: "YouTube video URL or 11-character video ID." },
+        format: { type: "string", enum: ["summary", "oembed"], description: "Use summary (default) for readable video information or oembed for YouTube's complete JSON response." },
       },
       required: ["url"],
     },
     async execute(_toolCallId, params, signal) {
+      const { format = "summary" } = params;
+      if (format !== "summary" && format !== "oembed") {
+        throw new Error("Choose summary or oembed for format.");
+      }
       const details = await fetchYoutubeVideoInfo(params, { signal });
-      const { title, uploader, channelUrl } = details;
-      const text = [title, uploader && `Uploader · ${uploader}`, channelUrl && `Channel · ${channelUrl}`]
+      if (format === "oembed") {
+        return { content: [{ type: "text", text: JSON.stringify(details.oembed, null, 2) }], details };
+      }
+      const { title, uploader, channelUrl, thumbnailUrl } = details;
+      const channel = uploader && channelUrl ? `${uploader} (${channelUrl})` : uploader ?? channelUrl;
+      const text = [title, channel && `Channel · ${channel}`, thumbnailUrl && `Thumbnail · ${thumbnailUrl}`]
         .filter(Boolean).join("\n");
-      return { content: [{ type: "text", text }], details };
+      return { content: [{ type: "text", text: text || "YouTube returned embed data. Use format oembed to view it." }], details };
     },
   });
 }

@@ -4,8 +4,8 @@
 the transcript feature from `chatbot` and uses yt-dlp to find and download the
 caption track. It supports uploader-provided and automatic captions.
 
-`youtube_video_info` gives Pi a video's title, uploader, and channel link through
-YouTube oEmbed.
+`youtube_video_info` gives Pi a video's title, channel, thumbnail, and embed
+metadata through YouTube oEmbed.
 
 ## Install
 
@@ -44,6 +44,11 @@ path of that executable before starting Pi.
 Ask Pi “Who uploaded `https://youtu.be/iG9CE55wbtY`?” The `youtube_video_info`
 tool accepts a YouTube video URL or an 11-character video ID. It makes one oEmbed
 request for supported public videos and needs neither an API key nor yt-dlp.
+
+The default `summary` format shows the channel display name and link together,
+alongside the video title and thumbnail URL. Use `format: "oembed"` to get
+YouTube's complete JSON response, including the thumbnail dimensions and iframe
+markup when provided. Both formats keep that response in `details.oembed`.
 
 ### Captions
 
