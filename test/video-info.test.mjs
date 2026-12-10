@@ -104,7 +104,9 @@ test('normalizes supported video links before requesting oEmbed', async t => {
     Shorts: `https://www.youtube.com/shorts/${videoId}?si=fixture`,
     live: `https://www.youtube.com/live/${videoId}?si=fixture`,
     embed: `https://www.youtube.com/embed/${videoId}?autoplay=1`,
+    'legacy embed': `https://www.youtube.com/v/${videoId}?autoplay=1`,
     'privacy-enhanced embed': `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`,
+    'privacy-enhanced embed on the bare host': `https://youtube-nocookie.com/embed/${videoId}`,
     'YouTube Music': `https://music.youtube.com/watch?v=${videoId}&list=fixture`,
   };
   for (const [name, url] of Object.entries(urls)) {
@@ -126,14 +128,20 @@ test('rejects non-video inputs before requesting metadata', async t => {
   const tool = videoInfoTool();
 
   const channelId = 'UC1234567890123456789012';
-  const urls = [
-    `https://www.youtube.com.evil.invalid/watch?v=${videoId}`,
-    `https://www.youtube.com/channel/${channelId}`,
-    channelId,
-    'https://www.youtube.com/playlist?list=fixture',
+  const unsupportedHost = 'Unsupported video host. Provide a YouTube video URL or an 11-character video ID.';
+  const invalidInput = 'Provide a YouTube video URL or an 11-character video ID.';
+  const missingVideo = 'Provide the URL of one YouTube video or its 11-character video ID.';
+  const cases = [
+    [`https://www.youtube.com.evil.invalid/watch?v=${videoId}`, unsupportedHost],
+    ['https://vimeo.com/123456789', unsupportedHost],
+    ['vimeo.com/123456789', invalidInput],
+    [channelId, invalidInput],
+    [`https://www.youtube.com/channel/${channelId}`, missingVideo],
+    ['https://www.youtube.com/playlist?list=fixture', missingVideo],
+    ['https://www.youtube.com/watch?v=short', missingVideo],
   ];
-  for (const url of urls) {
-    await assert.rejects(tool.execute('fixture-call', { url }), /YouTube video/i, url);
+  for (const [url, message] of cases) {
+    await assert.rejects(tool.execute('fixture-call', { url }), { code: 'INVALID_VIDEO', message }, url);
   }
   assert.equal(fetch.mock.callCount(), 0);
 });
